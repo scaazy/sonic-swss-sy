@@ -5889,7 +5889,16 @@ void PortsOrch::doVlanTask(Consumer &consumer)
         }
 
         int vlan_id;
-        vlan_id = stoi(key.substr(4)); // FIXME: might raise exception
+        try
+        {
+            vlan_id = stoi(key.substr(4));
+        }
+        catch (...)
+        {
+            SWSS_LOG_ERROR("Invalid key format. Not a number after 'Vlan' prefix: %s", key.c_str());
+            it = consumer.m_toSync.erase(it);
+            continue;
+        }
 
         string vlan_alias;
         vlan_alias = VLAN_PREFIX + to_string(vlan_id);
@@ -6019,7 +6028,16 @@ void PortsOrch::doVlanMemberTask(Consumer &consumer)
         string vlan_alias, port_alias;
         if (found != string::npos)
         {
-            vlan_id = stoi(key.substr(0, found)); // FIXME: might raise exception
+            try
+            {
+                vlan_id = stoi(key.substr(0, found));
+            }
+            catch (...)
+            {
+                SWSS_LOG_ERROR("Invalid key format. Not a number after 'Vlan' prefix: %s", kfvKey(t).c_str());
+                it = consumer.m_toSync.erase(it);
+                continue;
+            }
             port_alias = key.substr(found+1);
         }
         else
